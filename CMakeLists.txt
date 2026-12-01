@@ -43,6 +43,17 @@ add_executable(${CMAKE_PROJECT_NAME}.elf
     ${USER_SOURCES}
 )
 
+# ------------------------------------------------------------------------------
+# 烧录脚本只烧 .hex：构建后顺手生成 build/<preset>/ti_car.hex
+# ------------------------------------------------------------------------------
+add_custom_command(TARGET ${CMAKE_PROJECT_NAME}.elf POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O ihex
+            $<TARGET_FILE:${CMAKE_PROJECT_NAME}.elf>
+            $<TARGET_FILE_DIR:${CMAKE_PROJECT_NAME}.elf>/${CMAKE_PROJECT_NAME}.hex
+    COMMENT "Generating ${CMAKE_PROJECT_NAME}.hex"
+    VERBATIM
+)
+
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/User/Board
     ${CMAKE_CURRENT_SOURCE_DIR}/User/App

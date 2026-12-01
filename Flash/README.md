@@ -1,6 +1,9 @@
 # Flash 烧录脚本
 
-工程名、构建类型都不写死：脚本自己算 `build/<BUILD_TYPE>/<工程名>.elf`，找不到就在 `build/` 下兜底搜索。
+工程名、构建类型都不写死：脚本自己算 `build/<BUILD_TYPE>/<工程名>.hex`，找不到就在 `build/` 下兜底搜索。
+
+脚本只烧 `.hex`，elf 不参与烧录。hex 由构建的 POST_BUILD 步骤用 `objcopy -O ihex` 生成，
+与 elf 同在 `build/<preset>/` 下，所以必须先编译再烧录。
 
 | 探针 | Linux | Windows | 说明 |
 | --- | --- | --- | --- |
