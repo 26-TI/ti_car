@@ -39,12 +39,12 @@
         {
             "label": "[⚙️ SysConfig]",
             "task": "SysConfig",
-            "tooltip": "打开 TI SysConfig 界面（关闭后自动生成代码）"
+            "tooltip": "打开图形化 SysConfig；关闭窗口后自动生成代码"
         },
         {
             "label": "[🧩 生成配置]",
             "task": "SysConfig_Gen",
-            "tooltip": "只跑 SysConfig CLI 生成代码"
+            "tooltip": "只跑 SysConfig CLI 重新生成（不打开 GUI）"
         }
     ]
 }

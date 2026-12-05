@@ -349,37 +349,37 @@ bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 #define BREAKER_PIN_5V_BREAKER_PIN                              (DL_GPIO_PIN_11)
 #define BREAKER_PIN_5V_BREAKER_IOMUX                             (IOMUX_PINCM22)
 /* Defines for PIN_0: GPIOA.24 with pinCMx 54 on package pin 25 */
-#define IO_PIN_0_PORT                                                    (GPIOA)
-#define IO_PIN_0_PIN                                            (DL_GPIO_PIN_24)
-#define IO_PIN_0_IOMUX                                           (IOMUX_PINCM54)
+#define IO_1_PIN_0_PORT                                                  (GPIOA)
+#define IO_1_PIN_0_PIN                                          (DL_GPIO_PIN_24)
+#define IO_1_PIN_0_IOMUX                                         (IOMUX_PINCM54)
 /* Defines for PIN_1: GPIOA.25 with pinCMx 55 on package pin 26 */
-#define IO_PIN_1_PORT                                                    (GPIOA)
-#define IO_PIN_1_PIN                                            (DL_GPIO_PIN_25)
-#define IO_PIN_1_IOMUX                                           (IOMUX_PINCM55)
+#define IO_1_PIN_1_PORT                                                  (GPIOA)
+#define IO_1_PIN_1_PIN                                          (DL_GPIO_PIN_25)
+#define IO_1_PIN_1_IOMUX                                         (IOMUX_PINCM55)
 /* Defines for PIN_2: GPIOB.25 with pinCMx 56 on package pin 27 */
-#define IO_PIN_2_PORT                                                    (GPIOB)
-#define IO_PIN_2_PIN                                            (DL_GPIO_PIN_25)
-#define IO_PIN_2_IOMUX                                           (IOMUX_PINCM56)
+#define IO_1_PIN_2_PORT                                                  (GPIOB)
+#define IO_1_PIN_2_PIN                                          (DL_GPIO_PIN_25)
+#define IO_1_PIN_2_IOMUX                                         (IOMUX_PINCM56)
 /* Defines for PIN_3: GPIOB.26 with pinCMx 57 on package pin 28 */
-#define IO_PIN_3_PORT                                                    (GPIOB)
-#define IO_PIN_3_PIN                                            (DL_GPIO_PIN_26)
-#define IO_PIN_3_IOMUX                                           (IOMUX_PINCM57)
+#define IO_1_PIN_3_PORT                                                  (GPIOB)
+#define IO_1_PIN_3_PIN                                          (DL_GPIO_PIN_26)
+#define IO_1_PIN_3_IOMUX                                         (IOMUX_PINCM57)
 /* Defines for PIN_4: GPIOB.27 with pinCMx 58 on package pin 29 */
-#define IO_PIN_4_PORT                                                    (GPIOB)
-#define IO_PIN_4_PIN                                            (DL_GPIO_PIN_27)
-#define IO_PIN_4_IOMUX                                           (IOMUX_PINCM58)
+#define IO_1_PIN_4_PORT                                                  (GPIOB)
+#define IO_1_PIN_4_PIN                                          (DL_GPIO_PIN_27)
+#define IO_1_PIN_4_IOMUX                                         (IOMUX_PINCM58)
 /* Defines for PIN_5: GPIOA.26 with pinCMx 59 on package pin 30 */
-#define IO_PIN_5_PORT                                                    (GPIOA)
-#define IO_PIN_5_PIN                                            (DL_GPIO_PIN_26)
-#define IO_PIN_5_IOMUX                                           (IOMUX_PINCM59)
+#define IO_1_PIN_5_PORT                                                  (GPIOA)
+#define IO_1_PIN_5_PIN                                          (DL_GPIO_PIN_26)
+#define IO_1_PIN_5_IOMUX                                         (IOMUX_PINCM59)
 /* Defines for PIN_6: GPIOA.27 with pinCMx 60 on package pin 31 */
-#define IO_PIN_6_PORT                                                    (GPIOA)
-#define IO_PIN_6_PIN                                            (DL_GPIO_PIN_27)
-#define IO_PIN_6_IOMUX                                           (IOMUX_PINCM60)
+#define IO_1_PIN_6_PORT                                                  (GPIOA)
+#define IO_1_PIN_6_PIN                                          (DL_GPIO_PIN_27)
+#define IO_1_PIN_6_IOMUX                                         (IOMUX_PINCM60)
 /* Defines for PIN_7: GPIOA.28 with pinCMx 3 on package pin 35 */
-#define IO_PIN_7_PORT                                                    (GPIOA)
-#define IO_PIN_7_PIN                                            (DL_GPIO_PIN_28)
-#define IO_PIN_7_IOMUX                                            (IOMUX_PINCM3)
+#define IO_1_PIN_7_PORT                                                  (GPIOA)
+#define IO_1_PIN_7_PIN                                          (DL_GPIO_PIN_28)
+#define IO_1_PIN_7_IOMUX                                          (IOMUX_PINCM3)
 /* Port definition for Pin Group KEY */
 #define KEY_PORT                                                         (GPIOA)
 
@@ -435,7 +435,7 @@ bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 #define MCAN0_INST_MCAN_FIFO_0_NUM                 (3)
 
 #define MCAN0_INST_MCAN_INTERRUPTS (DL_MCAN_INTERRUPT_RF0N | \
-						DL_MCAN_INTERRUPT_TEFN)
+						DL_MCAN_INTERRUPT_TC)
 
 
 

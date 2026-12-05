@@ -37,7 +37,7 @@ TEMP_SCRIPT="build/jlink_flash.jlink"
 cat > "$TEMP_SCRIPT" <<EOF
 device MSPM0G3519
 if SWD
-speed 50000
+speed 4000
 halt
 loadfile $HEX_FILE
 r

@@ -59,6 +59,28 @@
             "presentation": { "reveal": "always", "panel": "shared", "clear": true }
         },
 
+        /* ==================== SysConfig ==================== */
+        {
+            "label": "SysConfig",
+            "detail": "打开图形化 SysConfig；关闭窗口后自动生成代码",
+            "type": "shell",
+            "command": "bash",
+            "args": ["${workspaceFolder}/SysConfig/open_and_generate.sh"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        },
+        {
+            "label": "SysConfig_Gen",
+            "detail": "只跑 SysConfig CLI 生成代码（不打开 GUI）",
+            "type": "shell",
+            "command": "bash",
+            "args": ["${workspaceFolder}/SysConfig/open_and_generate.sh", "--gen-only"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        },
+
         /* ==================== 烧录（按平台自动选 .sh / .bat） ==================== */
         {
             "label": "JLink_flash",
@@ -76,30 +98,6 @@
             "type": "process",
             "command": "${workspaceFolder}/Flash/OpenOCD_flash.sh",
             "windows": { "command": "${workspaceFolder}\\Flash\\OpenOCD_flash.bat" },
-            "options": { "cwd": "${workspaceFolder}" },
-            "group": "build",
-            "problemMatcher": []
-        },
-
-        /* ==================== SysConfig ==================== */
-        {
-            "label": "SysConfig",
-            "detail": "打开 TI SysConfig 界面编辑 SysConfig/*.syscfg，关闭后自动重新生成",
-            "type": "process",
-            "command": "python3",
-            "args": ["Middlewares/M0BSP/tools/sysconfig_ui.py"],
-            "windows": { "command": "python", "args": ["Middlewares\\M0BSP\\tools\\sysconfig_ui.py"] },
-            "options": { "cwd": "${workspaceFolder}" },
-            "group": "build",
-            "problemMatcher": []
-        },
-        {
-            "label": "SysConfig_Gen",
-            "detail": "只跑 SysConfig CLI 生成代码（不开界面）",
-            "type": "process",
-            "command": "python3",
-            "args": ["Middlewares/M0BSP/tools/sysconfig_ui.py", "--gen"],
-            "windows": { "command": "python", "args": ["Middlewares\\M0BSP\\tools\\sysconfig_ui.py", "--gen"] },
             "options": { "cwd": "${workspaceFolder}" },
             "group": "build",
             "problemMatcher": []

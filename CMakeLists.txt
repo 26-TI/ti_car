@@ -24,13 +24,13 @@ file(GLOB FREERTOS_MEMMANG_C_SOURCES "${FREERTOS_DIR}/portable/MemMang/heap_4.c"
 file(GLOB_RECURSE FREERTOS_PORTABLE_C_SOURCES "${FREERTOS_DIR}/portable/GCC/ARM_CM0/*.c")
 
 # ------------------------------------------------------------------------------
-# 宿主源码（User/ 下增删文件后直接构建，不用改这里）
+# 宿主源码（user/ 下增删文件后直接构建，不用改这里）
 # ------------------------------------------------------------------------------
 file(GLOB_RECURSE USER_SOURCES
     RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
     CONFIGURE_DEPENDS
-    User/*.c
-    User/*.cpp
+    user/*.c
+    user/*.cpp
 )
 
 add_executable(${CMAKE_PROJECT_NAME}.elf
@@ -55,11 +55,12 @@ add_custom_command(TARGET ${CMAKE_PROJECT_NAME}.elf POST_BUILD
 )
 
 include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/User/Board
-    ${CMAKE_CURRENT_SOURCE_DIR}/User/App
+    ${CMAKE_CURRENT_SOURCE_DIR}/user/board
+    ${CMAKE_CURRENT_SOURCE_DIR}/user/app
+    ${CMAKE_CURRENT_SOURCE_DIR}/user/module
 )
 
-# FreeRTOS 也是库：它内部的告警不刷屏，我们自己的代码（Middlewares/M0BSP、User/）照常 -Wall
+# FreeRTOS 也是库：它内部的告警不刷屏，我们自己的代码（Middlewares/M0BSP、user/）照常 -Wall
 include_directories(SYSTEM
     ${FREERTOS_DIR}/include
     ${FREERTOS_DIR}/portable/GCC/ARM_CM0

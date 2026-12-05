@@ -16,36 +16,38 @@ ti_car/
 ├─ Middlewares/
 │  ├─ FreeRTOS/                直接放置，非 submodule
 │  └─ M0BSP/                   git submodule → https://github.com/Rh-i/M0BSP.git
-│     └─ tools/                init_project.py（结构自检/补齐）、sysconfig_ui.py（开界面）
-│                              check_layers.py（分层检查）
-├─ User/
-│  ├─ Board/                   板级配置：board_cfg / board_instances / hardware_config（只放硬件宏）
-│  │                           / FreeRTOSConfig.h / freertos_hooks.cpp / sysmem.c
-│  └─ App/                     main.cpp + app_init()（默认只创建系统任务）
-│      └─ task/                业务任务，各自时序/音型/地址配置写在本文件顶部
+├─ user/                       宿主（目录名对齐 ICBSP：全部小写）
+│  ├─ board/                   板级：board_cfg / board_irq / FreeRTOSConfig.h
+│  │                           / sysmem.c
+│  ├─ module/                  模块层：module_init + 输入模块（编码器/按键绑定）
+│  ├─ app/                     main.cpp + app_init()（默认只创建系统任务）
+│  │  └─ task/                业务任务，各自时序/音型/地址配置写在本文件顶部
+│  └─ docs/                    迁移映射 / 实施记录 / SysConfig 说明
 ├─ Flash/                      烧录脚本与 OpenOCD 配置、SVD
 ├─ .vscode/                    tasks / launch / settings（含 Task Button）
-└─ (example/ 已移除)           迁移时的参考工程，不属于本工程、不随仓库提交
+└─ example/                   迁移时的参考工程（已在 .gitignore 排除，不随仓库提交）
 ```
 
 ### 分层
 
 ```
-User/App                        业务（本工程默认没有业务任务）
+user/app                          业务任务（app_init 创建）
     ↑
-Middlewares/M0BSP/code/tasks     系统任务（cpu_monitor）
+user/module                       模块（输入：编码器/按键绑定，后续业务模块在此扩展）
     ↑
-Middlewares/M0BSP/code/device    器件（oled / track / ins / gyro / motor / buzzer）
+Middlewares/M0BSP/code/tasks       系统任务（cpu_monitor）
     ↑
-Middlewares/M0BSP/code/service   服务（user_system 格式化输出）
+Middlewares/M0BSP/code/device      器件（oled / track / ins / gyro / motor / buzzer / key）
     ↑
-Middlewares/M0BSP/code/bsp       驱动（uart / pwm / qei / can / i2c / gpio / key）
+Middlewares/M0BSP/code/service     服务（format 格式化输出 / system 状态与故障记录）
     ↑
-Middlewares/M0BSP/code/algorithm 算法（pid）
+Middlewares/M0BSP/code/bsp         驱动（uart / pwm / qei / can / i2c / gpio / gpio_exti / encoder_exti）
+    ↑
+Middlewares/M0BSP/code/algorithm   算法（pid）
 ```
 
-分层由 `python3 Middlewares/M0BSP/tools/check_layers.py` 强制检查。
-**库内不出现任何 SysConfig 实例名**：实例名只写在 `User/Board/board_instances.hpp` 与 `board_cfg.cpp`。
+**库内不出现任何 SysConfig 实例名**：实例名只写在 `user/board/board_cfg.cpp` 与 `board_irq.cpp`。
+分层约定靠 include 方向保证（上层包含下层，反向不允许）。
 
 ---
 
@@ -75,7 +77,6 @@ SDK / SysConfig 路径不必改文件，三种方式任选：
 ```bash
 git clone <本仓库> && cd ti_car
 git submodule update --init --recursive      # 拉取 Middlewares/M0BSP
-python3 Middlewares/M0BSP/tools/init_project.py   # 结构自检 / 补齐（幂等，可重复运行）
 ```
 
 ## 4. 编译
@@ -99,19 +100,19 @@ VS Code 里直接按 **`[🔨 编译]`** 按钮，或 `Ctrl+Shift+B`。
 ## 5. SysConfig
 
 - 配置文件：`SysConfig/MSPM0G3519_CAR.syscfg`，生成物 `SysConfig/ti_msp_dl_config.{c,h}`、`device*.lds` 等。
-- 界面：VS Code 按钮 **`[⚙️ SysConfig]`**（= `python3 Middlewares/M0BSP/tools/sysconfig_ui.py`）：打开 GUI → 保存并关闭 → 自动跑 CLI 重新生成。
-- 只生成不进界面：**`[🧩 生成配置]`**（`--gen`）或
+- **VS Code Task Button `[⚙️ SysConfig]`**：打开图形化 SysConfig；关闭窗口后自动运行 CLI，把生成物写回 `SysConfig/`。
+  若 GUI 没有自动打开工程文件，用 `File → Open` 选择 `SysConfig/MSPM0G3519_CAR.syscfg`。
+- **`[🧩 生成配置]`**：只跑 CLI 重新生成，不打开 GUI（适合只改了 `.syscfg` 文本的情况）。
+- 路径可用环境变量覆盖：`TI_SYSCONFIG_DIR`（SysConfig 安装目录）、`MSPM0_SDK_ROOT`（SDK 根目录）；
+  脚本本体是 `SysConfig/open_and_generate.sh`。
+- 生成代码直接覆盖到 `SysConfig/`，构建会自动带上。
 
-```bash
-python3 Middlewares/M0BSP/tools/sysconfig_ui.py --gen
-```
-
-当前 syscfg 的关键配置（详见 `docs/SysConfig配置说明.md`）：
+当前 syscfg 的关键配置（详见 `user/docs/SysConfig配置说明.md`）：
 
 | 外设 | 配置 |
 | --- | --- |
-| UART_0 / 1 / 3 / 4 / 7 | 115200、FIFO、RX + RX_TIMEOUT 中断、**TX DMA（DMA_CH0…CH4）**<br>**UART_7 = 打印串口**（PB17 TX / PB18 RX），统一用 `board_printf()` |
-| MCAN0 | 经典 CAN 1 Mbps、开启中断（RF0N + TEFN） |
+| UART_0 / 1 / 3 / 4 / 7 | 115200、FIFO、RX + RX_TIMEOUT 中断、**TX DMA（DMA_CH0…CH4）**<br>**UART_7 = 打印串口**（PB17 TX / PB18 RX），统一用 `debug_printf()` |
+| MCAN0 | 经典 CAN 1 Mbps、开启中断（RF0N + TC，不使能 TEFN） |
 | PWM_A0 | TIMA0 四通道（PB8/PB12/PA10/PB13） |
 | PWM_G12_BUZZER | TIMG12 CC1（PB14），由 device 层 `DeviceBuzzer` 使用 |
 | QEI_G8 / QEI_G9 | TIMG8（PB15/PB16）/ TIMG9（PB7/PB9） |
@@ -145,23 +146,25 @@ python3 Middlewares/M0BSP/tools/sysconfig_ui.py --gen
 ## 8. 常用命令
 
 ```bash
-python3 Middlewares/M0BSP/tools/init_project.py --check           # 结构自检
-python3 Middlewares/M0BSP/tools/check_layers.py                   # 分层检查
-python3 Middlewares/M0BSP/tools/sysconfig_ui.py --dry-run         # 看 SysConfig 将执行的命令
 cmake --build --preset Debug --clean-first                        # 全量重编
+bash Flash/JLink_flash.sh                                         # 烧录
 ```
 
 ## 9. 已知限制（本版）
 
-- 板上**没有** LED / 按键 / MEN 的 GPIO 分组（SysConfig 里未配置），因此 `bsp_gpio` / `bsp_key`
-  只保留在库里、未被实例化；相关业务（菜单、按键任务）未迁移。
-- 业务任务（巡线 / 电机 / 里程计 / OLED 等）与协议层**未迁移**：`User/App` 默认只有系统任务，
-  按 `User/App/task/` 的约定自行添加。
+- 按键只有 SS / KEY 两根 EXTI 输入：引脚封装是 bsp 层的 `BspGpioExti`，
+  去抖与短按 / 长按在 device 层的 `DeviceKey`；菜单与自主业务按键任务未迁移。
+- 业务任务（巡线 / 电机 / 里程计 / OLED 等）与协议层**未迁移**：`user/app` 默认只有系统任务，
+  按 `user/app/task/` 的约定自行添加。
 - M0BSP 的 `code/device/fort.h`（8×16 字模）来源待确认，暂随库保留。
+- M0BSP 支持范围：MSPM0G3519 实板；MSPM0G3507 **仅编译验证**（`Middlewares/M0BSP/compile_check/350x`）；其他 MSPM0 型号未验证、允许编译。
 
 ## 10. 文档
 
-- `实施记录与代码检查指南.md` —— 从 0 到 1 的完整实施记录 + 逐项代码检查路径
-- `docs/迁移映射.md` —— `MSPM0_FreeRTOS_BDC_Core` → 本工程的逐项映射（旧路径 → 新路径）
-- `docs/SysConfig配置说明.md` —— 本次对 `.syscfg` 做的改动与理由
+- `user/docs/实施记录与代码检查指南.md` —— 从 0 到 1 的完整实施记录 + 逐项代码检查路径
+- `user/docs/迁移映射.md` —— `MSPM0_FreeRTOS_BDC_Core` → 本工程的逐项映射（旧路径 → 新路径）
+- `user/docs/SysConfig配置说明.md` —— 本次对 `.syscfg` 做的改动与理由
 - `Flash/README.md` —— 烧录脚本细节
+- `user/docs/开发者提醒-M0BSP重构与上板验证.md` —— **开发者先读**：中断契约、API 迁移、上板验证结果、总变更清单
+- `Middlewares/M0BSP/docs/irq.md` —— M0BSP 中断契约与 G350x/G351x 向量表（库侧文档入口）
+- `Middlewares/M0BSP/docs/编码规范.md`、`docs/code/` —— 库编码规范与分层索引

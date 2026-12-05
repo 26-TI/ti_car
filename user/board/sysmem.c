@@ -30,3 +30,9 @@ void *_sbrk(ptrdiff_t incr)
 
   return (void *)prev_heap_end;
 }
+
+/*
+ * C++ 静态析构登记符号。
+ * 工具链未提供 crtbegin 时需要由工程定义一个；与堆管理无关，只是放在这里统一管理。
+ */
+void *__dso_handle;

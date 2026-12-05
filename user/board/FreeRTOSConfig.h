@@ -162,7 +162,7 @@
 #define configUSE_IDLE_HOOK 0
 /* 节拍中断钩子 */
 #define configUSE_TICK_HOOK 1
-/* 内存分配失败钩子（钩子实现在 User/Board/freertos_hooks.cpp） */
+/* 内存分配失败钩子（钩子实现在 M0BSP/code/tasks/freertos_hooks.cpp） */
 #define configUSE_MALLOC_FAILED_HOOK 1
 /* 定时器服务任务启动钩子 */
 #define configUSE_DAEMON_TASK_STARTUP_HOOK 0

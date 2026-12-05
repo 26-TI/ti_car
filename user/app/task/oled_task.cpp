@@ -11,7 +11,10 @@
 #include "task.h"
 
 #include "board_cfg.hpp"
-#include "service/user_system.hpp"
+#include "input.hpp"
+#include "service/format.hpp"
+
+#include "service/system/system.hpp"
 
 namespace
 {
@@ -107,7 +110,9 @@ void oled_task(void *arg)
 {
   (void)arg;
 
-  if (!device_oled.init(&bsp_i2c_oled, kOledAddr, kOledRotation))
+  sys_state.wait_running();
+
+  if (device_oled.init(&bsp_i2c_oled, kOledAddr, kOledRotation) != Status::OK)
   {
     vTaskDelete(nullptr);
     return;
@@ -133,11 +138,11 @@ void oled_task(void *arg)
 
   for (;;)
   {
-    user_system::format(line, sizeof(line), "ENC: %ld", (long)input_encoder_count());
+    format::to(line, sizeof(line), "ENC: %ld", (long)input_encoder_count());
     pad_line(line);
     device_oled.show_string(0U, 1U, line);
 
-    user_system::format(line, sizeof(line), "SS/KEY: %lu", (unsigned long)g_switch_press_count);
+    format::to(line, sizeof(line), "SS/KEY: %lu", (unsigned long)g_switch_press_count);
     pad_line(line);
     device_oled.show_string(0U, 2U, line);
 

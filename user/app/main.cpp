@@ -1,0 +1,46 @@
+/**
+ * @file main.cpp
+ * @brief 系统入口 —— 硬件初始化 + 启动调度器
+ *
+ * 初始化流程：
+ *   1. SYSCFG_DL_init()   SysConfig 生成的时钟 / GPIO / 外设初始化（含中断源使能）
+ *   2. system_init()      系统状态（sys_state）
+ *   3. board_init()       M0BSP 驱动对象绑定（只建 RTOS 缓冲 + 只读校验）
+ *   4. app_init()         业务 / 系统任务创建
+ *   5. system_start()     置运行位，放行 wait_running()
+ *   6. board_irq_enable() 设置优先级、清 pending、使能 NVIC、校验向量
+ *   7. vTaskStartScheduler() 启动调度器（永不返回）
+ */
+
+#include "ti_msp_dl_config.h" // IWYU pragma: keep
+
+#include "FreeRTOS.h" // IWYU pragma: keep
+#include "task.h"
+
+#include "app_task.hpp"
+#include "board_cfg.hpp"
+#include "board_irq.hpp"
+
+#include "service/system/system.hpp"
+
+
+int main(void)
+{
+  SYSCFG_DL_init();
+
+  system_init();
+
+  board_init();
+
+  app_init();
+
+  system_start();
+
+  board_irq_enable();
+
+  vTaskStartScheduler();
+
+  while (1)
+  {
+  }
+}

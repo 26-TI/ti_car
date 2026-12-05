@@ -1,6 +1,6 @@
 /**
  * @file heartbeat_task.cpp
- * @brief 心跳任务：LED 500 ms 翻转，两路电子开关 3 s 高 / 3 s 低
+ * @brief 心跳任务：LED 每 1 s 翻转，两路电子开关 3 s 高 / 3 s 低
  *
  * 时序都在本文件顶部的常量里，改这里即可。
  */
@@ -10,8 +10,9 @@
 #include "FreeRTOS.h" // IWYU pragma: keep
 #include "task.h"
 
+#include "service/system/system.hpp"
+
 #include "board_cfg.hpp"
-#include "board_log.hpp"
 
 namespace
 {
@@ -24,6 +25,8 @@ void heartbeat_task(void *arg)
 {
   (void)arg;
 
+  sys_state.wait_running();
+
   uint32_t led_ms    = 0U;
   uint32_t switch_ms = 0U;
   bool     led_on    = false;
@@ -34,7 +37,7 @@ void heartbeat_task(void *arg)
   bsp_sw_vcc.write(sw_high);
 
   /* 打印口自检：看到这一行说明 UART_7 与 TX DMA 都通了 */
-  board_printf("\r\n[ti_car] boot ok, build %s %s\r\n", __DATE__, __TIME__);
+  debug_printf("\r\n[ti_car] boot ok, build %s %s\r\n", __DATE__, __TIME__);
 
   TickType_t last = xTaskGetTickCount();
 

@@ -2,7 +2,7 @@
  * @file boot_tune.cpp
  * @brief 上电变调提示音（调度器启动前阻塞播放）
  *
- * 1000 → 1500 → 2000 Hz，每段 120 ms，由 DL_Common_delayCycles 精确延时。
+ * 1500 → 2000 → 2700 Hz，每段 120 ms，由 DL_Common_delayCycles 精确延时。
  */
 
 #include "task/app_tasks.hpp"
@@ -10,7 +10,6 @@
 #include "ti_msp_dl_config.h" // IWYU pragma: keep
 
 #include "board_cfg.hpp"
-#include "hardware_config.h"
 
 namespace
 {
@@ -24,7 +23,7 @@ namespace
     device_buzzer.set_frequency(hz);
     device_buzzer.on();
 
-    const uint32_t cycles = (M0BSP_CPU_HZ / 1000U) * ms;
+    const uint32_t cycles = (CPUCLK_FREQ / 1000U) * ms;
     DL_Common_delayCycles(cycles);
 
     device_buzzer.off();
