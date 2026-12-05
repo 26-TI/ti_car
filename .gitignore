@@ -27,7 +27,7 @@ __pycache__/
 .vscode/.cortex-debug*
 
 # ---- 烧录 / 调试日志与临时 J-Link 脚本 ----
-Flash/*.log
+tool/*.log
 build/**/*.jlink
 
 # ---- 参考工程：不是本工程的文件，只作迁移对照 ----

@@ -1,15 +1,15 @@
 # SysConfig 配置说明
 
 > **注意（2026-12-05 重构后）**：本文记录的是重构前的配置。最新配置以
-> `SysConfig/MSPM0G3519_CAR.syscfg` 与 `Middlewares/M0BSP/docs/irq.md` 为准：
+> `sysconfig/MSPM0G3519_CAR.syscfg` 与 `middlewares/M0BSP/docs/irq.md` 为准：
 > UART RX FIFO 阈值已改为 `1_2_FULL`、RX 超时 6；MCAN 中断已改为 `RF0N+TC`
 > （不使能 TEFN）。文中“UART_3 是调试口”已过期，实际调试口是 UART_7（PB17/PB18）。
 
-配置文件：`SysConfig/MSPM0G3519_CAR.syscfg`
-生成方式：用 TI SysConfig（或 VS Code 的 TI 扩展）打开 `.syscfg` 修改并生成，产物直接覆盖 `SysConfig/`
+配置文件：`sysconfig/MSPM0G3519_CAR.syscfg`
+生成方式：用 TI SysConfig（或 VS Code 的 TI 扩展）打开 `.syscfg` 修改并生成，产物直接覆盖 `sysconfig/`
 
 器件：`MSPM0G3519` / `LQFP-64(PM)` / `mspm0_sdk@2.10.00.04` / SysConfig `1.27.0`。
-`SysConfig/device.opt` 定义 `-D__MSPM0G3519__ -D__USE_SYSCONFIG__`。
+`sysconfig/device.opt` 定义 `-D__MSPM0G3519__ -D__USE_SYSCONFIG__`。
 
 ## 1. 本次改动（相对原始 syscfg）
 
@@ -77,7 +77,7 @@ KEY 组的 SA / SB / SS / KEY 四根引脚 `polarity` 统一为 `RISE_FALL`：
 
 1. 改 `board_cfg.cpp`：`bsp_uart3.init({.uart = UART_DEBUG_INST, …})`
 2. 改 `board_irq.cpp`：`UART3_IRQHandler` → `UARTDEBUG_IRQHandler`（以生成的 `_INST_IRQHandler` 宏为准）
-3. 重新生成 + 编译即可，`Middlewares/M0BSP` 一行都不用动
+3. 重新生成 + 编译即可，`middlewares/M0BSP` 一行都不用动
 
 > 说明：中断函数名由 SysConfig 的 `_INST_IRQHandler` 宏决定（`UART_3_INST_IRQHandler → UART3_IRQHandler`），
 > 所以改名不会改变真正的中断向量名。

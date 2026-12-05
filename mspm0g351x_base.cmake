@@ -62,8 +62,8 @@ if(NOT EXISTS "${MSPM0_SDK_PATH}/source/ti/driverlib")
 endif()
 message(STATUS "MSPM0 SDK: ${MSPM0_SDK_PATH}")
 
-# SysConfig 生成物所在目录（与 MSPM0_FreeRTOS_BDC_Core 同构：<工程根>/SysConfig）
-set(SYSCONFIG_PATH ${CMAKE_SOURCE_DIR}/SysConfig)
+# SysConfig 生成物所在目录（与 MSPM0_FreeRTOS_BDC_Core 同构：<工程根>/sysconfig）
+set(SYSCONFIG_PATH ${CMAKE_SOURCE_DIR}/sysconfig)
 
 if(NOT EXISTS "${SYSCONFIG_PATH}/ti_msp_dl_config.c")
     message(FATAL_ERROR "没找到 ${SYSCONFIG_PATH}/ti_msp_dl_config.c（SysConfig 生成物）")
@@ -86,7 +86,7 @@ add_compile_options(
 #   - SysConfig 生成代码：普通 include，生成代码的告警照常暴露
 #   - TI SDK / CMSIS：系统头（-isystem），第三方头内部的告警不刷屏
 #     （例如 C++20 下 dl_adc12.h 把不同枚举按位或的 -Wdeprecated-enum-enum-conversion）
-#   - -Wall 对 Middlewares/ 与 User/ 自己的代码仍然完全生效
+#   - -Wall 对 middlewares/ 与 User/ 自己的代码仍然完全生效
 # ------------------------------------------------------------------------------
 include_directories(${SYSCONFIG_PATH})
 

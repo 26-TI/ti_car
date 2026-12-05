@@ -1,8 +1,8 @@
 # 开发者提醒：M0BSP 重构与上板验证
 
-> 日期：2026-12-05　适用：当前 `ti_car` 工作树（`user/` 未跟踪、`Middlewares/M0BSP` dirty）。
+> 日期：2026-12-05　适用：当前 `ti_car` 工作树（`user/` 未跟踪、`middlewares/M0BSP` dirty）。
 > 本文是开发提醒 + 变更清单；中断契约的完整规则见
-> `Middlewares/M0BSP/docs/irq.md`，实测记录见 `Middlewares/M0BSP/docs/实测记录.md`。
+> `middlewares/M0BSP/docs/irq.md`，实测记录见 `middlewares/M0BSP/docs/实测记录.md`。
 
 ## 1. 先记住三条硬约束
 
@@ -91,7 +91,7 @@
 4. **I2C1/2、PWM_A0、QEI 未测**：本轮无对应器件/驱动器。
 5. **物理断电冷启动未单独记录**：本轮用 J-Link reset；历史 `746f50b` 有 SYSPLL 无超时等待的冷启动风险。
 6. **OLED 历史问题仍在**：当前没有 200 ms 等待/失败重试，`IicOled::init()` 不检查 ACK；花屏时先按历史问题处理。
-7. **OpenOCD 配置速度不一致**：`Flash/daplink.cfg` 仍 50000、`Flash/jlink.cfg` 仍 10000；本轮不用，但后续用 OpenOCD 前应统一。
+7. **OpenOCD 配置速度不一致**：`tool/daplink.cfg` 仍 50000、`tool/jlink.cfg` 仍 10000；本轮不用，但后续用 OpenOCD 前应统一。
 8. **工作树未提交**：`user/` 未跟踪、M0BSP dirty；不能靠 `git checkout -- .` 回滚。
 
 ## 7. 总变更清单（本次会话）
@@ -128,9 +128,9 @@
 - `user/board/board_cfg.hpp`：`debug_printf` 改 `console::printf`；NVIC 注释修正。
 - `user/module/input.{cpp,hpp}`：暴露 `input_encoder_on_edge()`；删回调注册与 NVIC。
 - `user/app/main.cpp`：加入 `board_irq_enable()`。
-- `SysConfig/MSPM0G3519_CAR.syscfg`：UART FIFO 1/2 + RX 超时 6；MCAN `RF0N+TC`（不使能 TEFN）。
-- `SysConfig/ti_msp_dl_config.{c,h}`：重新生成。
-- `Flash/JLink_flash.sh`：`speed 50000` → `4000`。
+- `sysconfig/MSPM0G3519_CAR.syscfg`：UART FIFO 1/2 + RX 超时 6；MCAN `RF0N+TC`（不使能 TEFN）。
+- `sysconfig/ti_msp_dl_config.{c,h}`：重新生成。
+- `tool/JLink_flash.sh`：`speed 50000` → `4000`。
 - `README.md`：MCAN 说明、M0BSP 支持矩阵/文档入口。
 - `user/docs/SysConfig配置说明.md`：顶部加“重构后已过期”注记。
 - 删除 `user/board/freertos_hooks.cpp`：`CPU_RunTime` 与三个 FreeRTOS 钩子移入 M0BSP `code/tasks/freertos_hooks.cpp`。
@@ -140,7 +140,7 @@
 **新增**
 
 - `user/board/board_irq.hpp`：`board_irq_enable()` 声明。
-- `SysConfig/open_and_generate.sh`：打开图形化 SysConfig，关闭后自动 CLI 生成；`--gen-only` 只生成。
+- `tool/SysConfig_open_and_generate.sh`：打开图形化 SysConfig，关闭后自动 CLI 生成；`--gen-only` 只生成。
 
 ### 7.3 不属于本次修改的工作区内容
 
@@ -152,20 +152,20 @@
 # 构建与检查
 cmake --preset Debug && cmake --build --preset Debug
 cmake --build --preset Release
-python3 Middlewares/M0BSP/tools/check_layers.py
-bash Middlewares/M0BSP/compile_check/350x/build.sh
+python3 middlewares/M0BSP/tools/check_layers.py
+bash middlewares/M0BSP/compile_check/350x/build.sh
 
 # 烧录（J-Link 4 MHz；脚本已改 speed 4000）
-bash Flash/JLink_flash.sh Debug
+bash tool/JLink_flash.sh Debug
 
 # 图形化 SysConfig：VS Code Task Button [⚙️ SysConfig]，等价于
-bash SysConfig/open_and_generate.sh
+bash tool/SysConfig_open_and_generate.sh
 # 只跑 CLI 重新生成（不打开 GUI）
-bash SysConfig/open_and_generate.sh --gen-only
+bash tool/SysConfig_open_and_generate.sh --gen-only
 ```
 
 - 串口：UART7（PB17 TX / PB18 RX）115200 8N1，只有一行启动横幅。
-- 调试：VS Code `jlink-debug`（`build/Debug`，SVD `Flash/MSPM0G351X.svd`）。
+- 调试：VS Code `jlink-debug`（`build/Debug`，SVD `tool/MSPM0G351X.svd`）。
 - Live watch 用符号名：`fault_record`、`sys_state`、`g_idle_pct`、`CPU_RunTime`、`g_switch_press_count`。
 
 ## 9. 禁止 / 易错点

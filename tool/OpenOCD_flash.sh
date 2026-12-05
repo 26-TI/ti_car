@@ -2,12 +2,12 @@
 # ------------------------------------------------------------------
 # OpenOCD + CMSIS-DAP 烧录（Linux）
 #
-#   OpenOCD 由 Flash/openocd-server 自动挑选"支持 MSPM0"的版本
+#   OpenOCD 由 tool/openocd-server 自动挑选"支持 MSPM0"的版本
 #   （Ubuntu 源里的 0.12.0 没有 target/ti/mspm0.cfg / mspm0 驱动，会直接失败）。
 #   只烧 .hex（构建时由 objcopy 从 elf 生成），elf 不参与烧录。
-#   MSPM0 更推荐 J-Link：bash Flash/JLink_flash.sh
+#   MSPM0 更推荐 J-Link：bash tool/JLink_flash.sh
 #
-# 用法：bash Flash/OpenOCD_flash.sh [Debug|Release|RelWithDebInfo]
+# 用法：bash tool/OpenOCD_flash.sh [Debug|Release|RelWithDebInfo]
 # ------------------------------------------------------------------
 set -euo pipefail
 

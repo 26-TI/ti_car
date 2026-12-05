@@ -6,7 +6,7 @@ REM
 REM   只烧 .hex（构建时由 objcopy 从 elf 生成），elf 不参与烧录
 REM   JLink 安装目录可用环境变量 JLINK_HOME 覆盖，默认 D:\Toolchain\Jlink\JLink_V958
 REM
-REM 用法：Flash\JLink_flash.bat [Debug^|Release^|RelWithDebInfo]
+REM 用法：tool\JLink_flash.bat [Debug^|Release^|RelWithDebInfo]
 REM ------------------------------------------------------------------
 
 set "BUILD_TYPE=%~1"

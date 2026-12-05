@@ -4,9 +4,9 @@
 #
 #   - 自动定位工程根目录与 build/<BUILD_TYPE>/<工程名>.hex，可在任意目录调用
 #   - 只烧 .hex（构建时由 objcopy 从 elf 生成），elf 不参与烧录
-#   - MSPM0 推荐用 J-Link：OpenOCD 对 MSPM0 偶发锁芯片（见 Flash/README.md）
+#   - MSPM0 推荐用 J-Link：OpenOCD 对 MSPM0 偶发锁芯片（见 tool/README.md）
 #
-# 用法：bash Flash/JLink_flash.sh [Debug|Release|RelWithDebInfo]
+# 用法：bash tool/JLink_flash.sh [Debug|Release|RelWithDebInfo]
 # ------------------------------------------------------------------
 set -euo pipefail
 

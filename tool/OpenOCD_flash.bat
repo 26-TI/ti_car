@@ -5,9 +5,9 @@ REM OpenOCD + CMSIS-DAP 烧录（Windows）
 REM
 REM   只烧 .hex（构建时由 objcopy 从 elf 生成），elf 不参与烧录
 REM   OpenOCD 路径可用环境变量 OPENOCD_HOME 覆盖，默认 D:\Toolchain\OpenOCD-20260302
-REM   需要 OpenOCD 自带 target/ti/mspm0.cfg；MSPM0 优先用 J-Link（Flash\JLink_flash.bat）
+REM   需要 OpenOCD 自带 target/ti/mspm0.cfg；MSPM0 优先用 J-Link（tool\JLink_flash.bat）
 REM
-REM 用法：Flash\OpenOCD_flash.bat [Debug^|Release^|RelWithDebInfo]
+REM 用法：tool\OpenOCD_flash.bat [Debug^|Release^|RelWithDebInfo]
 REM ------------------------------------------------------------------
 
 set "BUILD_TYPE=%~1"

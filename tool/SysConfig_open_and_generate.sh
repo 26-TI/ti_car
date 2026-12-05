@@ -3,8 +3,8 @@
 # 打开图形化 SysConfig；用户关闭窗口后，自动用 CLI 重新生成代码。
 #
 # 用法：
-#   bash SysConfig/open_and_generate.sh            # 打开 GUI，关闭后生成
-#   bash SysConfig/open_and_generate.sh --gen-only # 只跑 CLI 生成（不打开 GUI）
+#   bash tool/SysConfig_open_and_generate.sh            # 打开 GUI，关闭后生成
+#   bash tool/SysConfig_open_and_generate.sh --gen-only # 只跑 CLI 生成（不打开 GUI）
 #
 # 路径可用环境变量覆盖：
 #   TI_SYSCONFIG_DIR   SysConfig 安装目录（默认 ~/ti/sysconfig_1.27.0）
@@ -13,8 +13,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SYSCFG="$ROOT/SysConfig/MSPM0G3519_CAR.syscfg"
-OUT="$ROOT/SysConfig"
+SYSCFG="$ROOT/sysconfig/MSPM0G3519_CAR.syscfg"
+OUT="$ROOT/sysconfig"
 LOG="/tmp/ti_car_sysconfig_gui.log"
 
 SYSCONFIG_DIR="${TI_SYSCONFIG_DIR:-$HOME/ti/sysconfig_1.27.0}"

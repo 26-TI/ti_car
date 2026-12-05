@@ -17,7 +17,7 @@
 #   判定标准：二进制里含 mspm0 驱动
 #
 # 用法（与 openocd 完全一致，额外参数原样透传）：
-#   ./Flash/openocd-server -f Flash/daplink.cfg -c "program app.elf verify reset exit"
+#   ./tool/openocd-server -f tool/daplink.cfg -c "program app.elf verify reset exit"
 #
 # 环境变量：
 #   OPENOCD_BIN     指定 openocd 可执行文件
@@ -79,7 +79,7 @@ if [ -z "${OCD}" ]; then
 可选做法：
   1) 指定已有版本：  export OPENOCD_BIN=/path/to/openocd
   2) 安装带 MSPM0 支持的版本（xPack / 官方 0.13+），或直接用 J-Link：
-       bash Flash/JLink_flash.sh
+       bash tool/JLink_flash.sh
 MSG
     exit 1
 fi

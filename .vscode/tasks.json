@@ -65,7 +65,7 @@
             "detail": "打开图形化 SysConfig；关闭窗口后自动生成代码",
             "type": "shell",
             "command": "bash",
-            "args": ["${workspaceFolder}/SysConfig/open_and_generate.sh"],
+            "args": ["${workspaceFolder}/tool/SysConfig_open_and_generate.sh"],
             "options": { "cwd": "${workspaceFolder}" },
             "problemMatcher": [],
             "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
@@ -75,7 +75,7 @@
             "detail": "只跑 SysConfig CLI 生成代码（不打开 GUI）",
             "type": "shell",
             "command": "bash",
-            "args": ["${workspaceFolder}/SysConfig/open_and_generate.sh", "--gen-only"],
+            "args": ["${workspaceFolder}/tool/SysConfig_open_and_generate.sh", "--gen-only"],
             "options": { "cwd": "${workspaceFolder}" },
             "problemMatcher": [],
             "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
@@ -86,8 +86,8 @@
             "label": "JLink_flash",
             "detail": "SEGGER J-Link 烧录（推荐）",
             "type": "process",
-            "command": "${workspaceFolder}/Flash/JLink_flash.sh",
-            "windows": { "command": "${workspaceFolder}\\Flash\\JLink_flash.bat" },
+            "command": "${workspaceFolder}/tool/JLink_flash.sh",
+            "windows": { "command": "${workspaceFolder}\\tool\\JLink_flash.bat" },
             "options": { "cwd": "${workspaceFolder}" },
             "group": "build",
             "problemMatcher": []
@@ -96,8 +96,8 @@
             "label": "OpenOCD_flash",
             "detail": "OpenOCD + CMSIS-DAP 烧录（需要带 ti/mspm0.cfg 的 OpenOCD）",
             "type": "process",
-            "command": "${workspaceFolder}/Flash/OpenOCD_flash.sh",
-            "windows": { "command": "${workspaceFolder}\\Flash\\OpenOCD_flash.bat" },
+            "command": "${workspaceFolder}/tool/OpenOCD_flash.sh",
+            "windows": { "command": "${workspaceFolder}\\tool\\OpenOCD_flash.bat" },
             "options": { "cwd": "${workspaceFolder}" },
             "group": "build",
             "problemMatcher": []
