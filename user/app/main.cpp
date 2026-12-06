@@ -5,7 +5,7 @@
  * 初始化流程：
  *   1. SYSCFG_DL_init()   SysConfig 生成的时钟 / GPIO / 外设初始化（含中断源使能）
  *   2. system_init()      系统状态（sys_state）
- *   3. board_init()       M0BSP 驱动对象绑定（只建 RTOS 缓冲 + 只读校验）
+ *   3. board_init()       绑定 bsp 对象 + 初始化全部 device（失败由 M0BSP_CHECK 停机）
  *   4. app_init()         业务 / 系统任务创建
  *   5. system_start()     置运行位，放行 wait_running()
  *   6. board_irq_enable() 设置优先级、清 pending、使能 NVIC、校验向量

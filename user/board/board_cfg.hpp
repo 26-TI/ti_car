@@ -17,6 +17,7 @@
 #include "ti_msp_dl_config.h" // IWYU pragma: keep
 
 #include "bsp/bsp_can.hpp"
+#include "bsp/bsp_encoder_exti.hpp"
 #include "bsp/bsp_gpio.hpp"
 #include "bsp/bsp_gpio_exti.hpp"
 #include "bsp/bsp_i2c.hpp"
@@ -25,6 +26,7 @@
 #include "bsp/bsp_uart.hpp"
 
 #include "device/buzzer.hpp"
+#include "device/encoder_wheel.hpp"
 #include "device/iic_oled.hpp"
 #include "device/key.hpp"
 
@@ -69,21 +71,24 @@ inline BspGpio bsp_led;    ///< LED（PB19，高电平点亮）
 inline BspGpio bsp_sw_5v;  ///< 5V 电子开关（PA11，高电平导通）
 inline BspGpio bsp_sw_vcc; ///< VCC 电子开关（PB6，高电平导通）
 
-/* ==================== EXTI 输入（编码器 + 按键） ==================== */
+/* ==================== 滚轮（SA/SB + SS）与 KEY ==================== */
 /* 对象默认构造；端口 / 引脚在 board_cfg.cpp 的 board_init() 里绑定 */
 
-inline BspGpioExti exti_encoder_a;  ///< SA
-inline BspGpioExti exti_encoder_b;  ///< SB
-inline BspGpioExti exti_encoder_sw; ///< SS
-inline BspGpioExti exti_key;        ///< KEY
+inline BspEncoderExti bsp_encoder_wheel; ///< SA（向上）/ SB（向下），4 倍频
+inline BspGpioExti    exti_encoder_sw;   ///< SS（滚轮按下）
+inline BspGpioExti    exti_key;          ///< KEY（独立按键）
 
-/* ==================== 按键（device 层：去抖 + 短按/长按） ==================== */
-
+/* 按键（device 层：去抖 + 短按/长按） */
 inline DeviceKey device_encoder_sw(exti_encoder_sw,
                                    {.active_low = true, .debounce_ms = 15U, .long_press_ms = 1000U});
 
 inline DeviceKey device_key(exti_key,
                             {.active_low = true, .debounce_ms = 15U, .long_press_ms = 1000U});
+
+/* 滚轮设备：SA/SB 4 倍频 → 拨格，SS 按压 → DeviceKey 事件 */
+inline DeviceEncoderWheel device_wheel(bsp_encoder_wheel,
+                                       device_encoder_sw,
+                                       {.counts_per_detent = 4U});
 
 /* ==================== OLED（I2C0） ==================== */
 

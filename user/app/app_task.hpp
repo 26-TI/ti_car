@@ -11,10 +11,10 @@ extern "C"
 {
 #endif
 
-/**
- * @brief 创建系统任务并返回（在调度器启动前调用）
- */
-void app_init(void);
+  /**
+   * @brief 创建系统任务并返回（在调度器启动前调用）
+   */
+  void app_init(void);
 
 #ifdef __cplusplus
 }

@@ -16,32 +16,31 @@
 
 namespace
 {
-  constexpr UBaseType_t kCpuMonStack = 0x100U; ///< CPU 监控任务栈（StackType_t）
-  constexpr UBaseType_t kCpuMonPrio  = 1U;     ///< 仅高于空闲任务
+constexpr UBaseType_t kCpuMonStack    = 0x100U; ///< CPU 监控任务栈（StackType_t）
+constexpr UBaseType_t kCpuMonPrio     = 1U;     ///< 仅高于空闲任务
+constexpr UBaseType_t kHeartbeatStack = 0x100U; ///< 心跳任务栈
+constexpr UBaseType_t kHeartbeatPrio  = 2U;     ///< 心跳任务优先级
+constexpr UBaseType_t kInputStack     = 0x100U; ///< 输入任务栈
+constexpr UBaseType_t kInputPrio      = 2U;     ///< 输入任务优先级
+constexpr UBaseType_t kOledStack      = 0x180U; ///< OLED 任务栈
+constexpr UBaseType_t kOledPrio       = 1U;     ///< OLED 任务优先级
 } // namespace
 
 void app_init(void)
 {
-#if APP_ENABLE_INPUT
+  /* 用户模块初始化（库内 bsp / device 已在 board_init() 完成） */
+  module_init();
+
   /* 上电变调提示音（阻塞约 360 ms，此时还没起调度器） */
   boot_tune_play();
-  /* 输入模块：EXTI 注册 + 按键设备就绪 + NVIC（放在响铃之后，避免播放期间进中断） */
-  module_init();
-#endif
 
   M0BSP_CHECK(xTaskCreate(cpu_monitor_task, "cpu_mon", kCpuMonStack, nullptr, kCpuMonPrio, nullptr) == pdPASS);
 
-#if APP_ENABLE_HEARTBEAT
-  M0BSP_CHECK(xTaskCreate(heartbeat_task, "heart", APP_HEARTBEAT_STACK, nullptr, APP_HEARTBEAT_PRIO, nullptr) == pdPASS);
-#endif
+  M0BSP_CHECK(xTaskCreate(heartbeat_task, "heart", kHeartbeatStack, nullptr, kHeartbeatPrio, nullptr) == pdPASS);
 
-#if APP_ENABLE_INPUT
-  M0BSP_CHECK(xTaskCreate(input_task, "input", APP_INPUT_STACK, nullptr, APP_INPUT_PRIO, nullptr) == pdPASS);
-#endif
+  M0BSP_CHECK(xTaskCreate(input_task, "input", kInputStack, nullptr, kInputPrio, nullptr) == pdPASS);
 
-#if APP_ENABLE_OLED
-  M0BSP_CHECK(xTaskCreate(oled_task, "oled", APP_OLED_STACK, nullptr, APP_OLED_PRIO, nullptr) == pdPASS);
-#endif
+  M0BSP_CHECK(xTaskCreate(oled_task, "oled", kOledStack, nullptr, kOledPrio, nullptr) == pdPASS);
 
   /* 业务任务请在 user/app/task/ 下实现，并在这里创建 */
 }

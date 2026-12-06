@@ -2,14 +2,15 @@
  * @file module_cfg.hpp
  * @brief 模块层入口：`module_init()` 统一初始化本层的各个模块
  *
- * 模块层介于 app 与 device 之间：把若干 device / bsp 对象组合成应用可直接使用的功能
- * （输入、底盘、页面…），不含业务策略。当前只有输入模块。
+ * 模块层介于 app 与 device 之间：只放**用户自己组合**的功能模块（底盘、菜单、页面…），
+ * 不含业务策略，也不初始化库内的 bsp / device 对象。
+ *
+ * 库内对象（UART / CAN / 蜂鸣器 / 滚轮 / 按键 / OLED…）的绑定与初始化
+ * 统一在 user/board/board_cfg.cpp 的 board_init() 完成。
  */
 
 #ifndef __MODULE_CFG_HPP__
 #define __MODULE_CFG_HPP__
-
-#include "input.hpp"
 
 /**
  * @brief 模块层统一初始化

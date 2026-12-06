@@ -19,7 +19,7 @@ ti_car/
 ├─ user/                       宿主（目录名对齐 ICBSP：全部小写）
 │  ├─ board/                   板级：board_cfg / board_irq / FreeRTOSConfig.h
 │  │                           / sysmem.c
-│  ├─ module/                  模块层：module_init + 输入模块（编码器/按键绑定）
+│  ├─ module/                  模块层：module_init（用户业务模块入口）
 │  ├─ app/                     main.cpp + app_init()（默认只创建系统任务）
 │  │  └─ task/                业务任务，各自时序/音型/地址配置写在本文件顶部
 │  └─ docs/                    迁移映射 / 实施记录 / SysConfig 说明
@@ -33,11 +33,11 @@ ti_car/
 ```
 user/app                          业务任务（app_init 创建）
     ↑
-user/module                       模块（输入：编码器/按键绑定，后续业务模块在此扩展）
+user/module                       用户模块（业务组合扩展入口；库内对象初始化在 board）
     ↑
 middlewares/M0BSP/code/tasks       系统任务（cpu_monitor）
     ↑
-middlewares/M0BSP/code/device      器件（oled / track / ins / gyro / motor / buzzer / key）
+middlewares/M0BSP/code/device      器件（oled / track / ins / gyro / motor / buzzer / key / encoder_wheel）
     ↑
 middlewares/M0BSP/code/service     服务（format 格式化输出 / system 状态与故障记录）
     ↑
@@ -152,8 +152,9 @@ bash tool/JLink_flash.sh                                         # 烧录
 
 ## 9. 已知限制（本版）
 
-- 按键只有 SS / KEY 两根 EXTI 输入：引脚封装是 bsp 层的 `BspGpioExti`，
-  去抖与短按 / 长按在 device 层的 `DeviceKey`；菜单与自主业务按键任务未迁移。
+- 滚轮（SA/SB 4 倍频 + SS 按压）封装在 M0BSP 的 `device/encoder_wheel.hpp`
+  （`DeviceEncoderWheel`，一格 = 4 个计数）；KEY 是独立的 `DeviceKey`，与 SS 不共用事件。
+  菜单与自主业务按键任务未迁移。
 - 业务任务（巡线 / 电机 / 里程计 / OLED 等）与协议层**未迁移**：`user/app` 默认只有系统任务，
   按 `user/app/task/` 的约定自行添加。
 - M0BSP 的 `code/device/fort.h`（8×16 字模）来源待确认，暂随库保留。

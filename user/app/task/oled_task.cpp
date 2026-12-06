@@ -1,6 +1,9 @@
 /**
  * @file oled_task.cpp
- * @brief OLED（I2C0）显示：helloworld + 编码器/按键计数
+ * @brief OLED（I2C0）显示：滚轮拨格 / 原始计数 + SS、KEY 独立计数
+ *
+ * @note OLED 的绑定 / 地址 / 方向 / 字模镜像都在 board_cfg.cpp 的 board_init()；
+ *       本任务只做周期刷新与页面内容。
  *
  * 坐标约定（8x16 字模）：x = 字符列 (0~15)，y = 文本行 (0~3)。
  */
@@ -11,99 +14,80 @@
 #include "task.h"
 
 #include "board_cfg.hpp"
-#include "input.hpp"
 #include "service/format.hpp"
 
 #include "service/system/system.hpp"
 
 namespace
 {
-  /* ---- 显示屏配置 ---- */
-  constexpr uint8_t  kOledAddr  = 0x3CU; ///< SSD1306 从机地址
-  constexpr uint32_t kRefreshMs = 200U;  ///< 刷新周期
+/* ---- 本任务的显示配置（OLED 地址 / 方向在 board_cfg.cpp 的 board_init 里） ---- */
+constexpr uint32_t kRefreshMs = 200U; ///< 刷新周期
 
-  /**
-   * @brief 屏幕方向（面板级：段重映射 + COM 扫描）
-   *
-   * 实机几何自检结果（FPC 在左、折到背面焊接的安装方向）：
-   *   横粗线在上、竖粗线在右 → 仅左右镜像 → 需 A0 + C8（MIRROR_Y）。
-   *   推导：本面板 A0+C0 实际是上下镜像，因此 A0+C8 才是"不镜像"。
-   */
-  constexpr IicOled::Rotation kOledRotation = IicOled::Rotation::MIRROR_Y;
-
-  /**
-   * @brief 字模镜像（只影响单个字形，不影响字符位置）
-   *
-   * 面板方向调好后字形即为正，默认 NONE；
-   * 仅当单字还反时再改成 H / V / HV。
-   */
-  constexpr IicOled::FontFlip kFontFlip = IicOled::FontFlip::NONE;
-
-  /** @brief 把一行补满 16 字符，避免数字变短时残留旧字符 */
-  void pad_line(char *line)
+/** @brief 把一行补满 16 字符，避免数字变短时残留旧字符 */
+void pad_line(char *line)
+{
+  size_t len = 0U;
+  while (line[len] != '\0' && len < 16U)
   {
-    size_t len = 0U;
-    while (line[len] != '\0' && len < 16U)
-    {
-      ++len;
-    }
-    while (len < 16U)
-    {
-      line[len++] = ' ';
-    }
-    line[16] = '\0';
+    ++len;
+  }
+  while (len < 16U)
+  {
+    line[len++] = ' ';
+  }
+  line[16] = '\0';
+}
+
+/** @brief 是否显示方向自检页（正常使用改 false） */
+constexpr bool kShowOrientationTest = false;
+
+/**
+ * @brief 方向自检页：只用几何图形，不依赖字形，便于照片判定
+ *
+ * 缓冲里的布局（屏幕应有的正方向）：
+ *   ━━━━━━━━━━━━━━━━━━━━━  ← 第 0 页整条横粗线（上边）
+ *   ▌████                     ← 左边竖粗线（第 0 列）+ 左上大块(32x16)
+ *   ▌
+ *   ▌                     █  ← 右下小块(8x16)
+ *
+ * 判定：
+ *   - 横粗线在上面 → 上下正常；在下面 → 上下镜像
+ *   - 竖粗线在左边 → 左右正常；在右边 → 左右镜像
+ *   - 大块在左上、小块在右下 → 与上面两条一致（交叉验证）
+ */
+void draw_orientation_test(IicOled &o)
+{
+  o.clear();
+
+  /* 1) 上边整条横粗线（第 0 页） */
+  for (uint8_t col = 0U; col < 128U; ++col)
+  {
+    o.set_pixel(col, 0U, 0xFFU);
   }
 
-  /** @brief 是否显示方向自检页（正常使用改 false） */
-  constexpr bool kShowOrientationTest = false;
-
-  /**
-   * @brief 方向自检页：只用几何图形，不依赖字形，便于照片判定
-   *
-   * 缓冲里的布局（屏幕应有的正方向）：
-   *   ━━━━━━━━━━━━━━━━━━━━━  ← 第 0 页整条横粗线（上边）
-   *   ▌████                     ← 左边竖粗线（第 0 列）+ 左上大块(32x16)
-   *   ▌
-   *   ▌                     █  ← 右下小块(8x16)
-   *
-   * 判定：
-   *   - 横粗线在上面 → 上下正常；在下面 → 上下镜像
-   *   - 竖粗线在左边 → 左右正常；在右边 → 左右镜像
-   *   - 大块在左上、小块在右下 → 与上面两条一致（交叉验证）
-   */
-  void draw_orientation_test(IicOled &o)
+  /* 2) 左边竖粗线（第 0~1 列，第 1~7 页） */
+  for (uint8_t page = 1U; page < 8U; ++page)
   {
-    o.clear();
-
-    /* 1) 上边整条横粗线（第 0 页） */
-    for (uint8_t col = 0U; col < 128U; ++col)
-    {
-      o.set_pixel(col, 0U, 0xFFU);
-    }
-
-    /* 2) 左边竖粗线（第 0~1 列，第 1~7 页） */
-    for (uint8_t page = 1U; page < 8U; ++page)
-    {
-      o.set_pixel(0U, page, 0xFFU);
-      o.set_pixel(1U, page, 0xFFU);
-    }
-
-    /* 3) 左上大块：第 4~35 列 × 第 1~2 页（32 x 16） */
-    for (uint8_t col = 4U; col < 36U; ++col)
-    {
-      o.set_pixel(col, 1U, 0xFFU);
-      o.set_pixel(col, 2U, 0xFFU);
-    }
-
-    /* 4) 右下小块：第 112~119 列 × 第 6~7 页（8 x 16） */
-    for (uint8_t col = 112U; col < 120U; ++col)
-    {
-      o.set_pixel(col, 6U, 0xFFU);
-      o.set_pixel(col, 7U, 0xFFU);
-    }
-
-    o.refresh();
+    o.set_pixel(0U, page, 0xFFU);
+    o.set_pixel(1U, page, 0xFFU);
   }
+
+  /* 3) 左上大块：第 4~35 列 × 第 1~2 页（32 x 16） */
+  for (uint8_t col = 4U; col < 36U; ++col)
+  {
+    o.set_pixel(col, 1U, 0xFFU);
+    o.set_pixel(col, 2U, 0xFFU);
+  }
+
+  /* 4) 右下小块：第 112~119 列 × 第 6~7 页（8 x 16） */
+  for (uint8_t col = 112U; col < 120U; ++col)
+  {
+    o.set_pixel(col, 6U, 0xFFU);
+    o.set_pixel(col, 7U, 0xFFU);
+  }
+
+  o.refresh();
+}
 } // namespace
 
 void oled_task(void *arg)
@@ -111,14 +95,6 @@ void oled_task(void *arg)
   (void)arg;
 
   sys_state.wait_running();
-
-  if (device_oled.init(&bsp_i2c_oled, kOledAddr, kOledRotation) != Status::OK)
-  {
-    vTaskDelete(nullptr);
-    return;
-  }
-
-  device_oled.set_font_flip(kFontFlip);
 
   if (kShowOrientationTest)
   {
@@ -131,20 +107,27 @@ void oled_task(void *arg)
   }
 
   device_oled.clear();
-  device_oled.show_string(0U, 0U, "helloworld");
   device_oled.refresh();
 
   char line[17];
 
   for (;;)
   {
-    format::to(line, sizeof(line), "ENC: %ld", (long)input_encoder_count());
+    format::to(line, sizeof(line), "STEP: %ld", (long)device_wheel.step_count());
+    pad_line(line);
+    device_oled.show_string(0U, 0U, line);
+
+    format::to(line, sizeof(line), "RAW: %ld", (long)device_wheel.raw_count());
     pad_line(line);
     device_oled.show_string(0U, 1U, line);
 
-    format::to(line, sizeof(line), "SS/KEY: %lu", (unsigned long)g_switch_press_count);
+    format::to(line, sizeof(line), "SS: %lu", (unsigned long)g_ss_press_count);
     pad_line(line);
     device_oled.show_string(0U, 2U, line);
+
+    format::to(line, sizeof(line), "KEY: %lu", (unsigned long)g_key_press_count);
+    pad_line(line);
+    device_oled.show_string(0U, 3U, line);
 
     device_oled.refresh();
 

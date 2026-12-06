@@ -16,9 +16,9 @@
 
 namespace
 {
-  constexpr uint32_t kTickMs        = 10U;   ///< 任务节拍
-  constexpr uint32_t kLedToggleMs   = 1000U;  ///< LED 翻转周期
-  constexpr uint32_t kSwitchPhaseMs = 3000U; ///< 电子开关高/低相位时长
+constexpr uint32_t kTickMs        = 10U;   ///< 任务节拍
+constexpr uint32_t kLedToggleMs   = 1000U; ///< LED 翻转周期
+constexpr uint32_t kSwitchPhaseMs = 3000U; ///< 电子开关高/低相位时长
 } // namespace
 
 void heartbeat_task(void *arg)

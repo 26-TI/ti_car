@@ -13,21 +13,21 @@
 
 namespace
 {
-  /* ---- 上电变调音型（TIMG12 是 16 位/80 MHz，最低约 1220 Hz） ---- */
-  constexpr uint32_t kNoteHz[3] = {1500U, 2000U, 2700U};
-  constexpr uint32_t kNoteMs    = 120U;
+/* ---- 上电变调音型（TIMG12 是 16 位/80 MHz，最低约 1220 Hz） ---- */
+constexpr uint32_t kNoteHz[3] = {1500U, 2000U, 2700U};
+constexpr uint32_t kNoteMs    = 120U;
 
-  /** @brief 发一个音，阻塞 ms 毫秒 */
-  void note(uint32_t hz, uint32_t ms)
-  {
-    device_buzzer.set_frequency(hz);
-    device_buzzer.on();
+/** @brief 发一个音，阻塞 ms 毫秒 */
+void note(uint32_t hz, uint32_t ms)
+{
+  device_buzzer.set_frequency(hz);
+  device_buzzer.on();
 
-    const uint32_t cycles = (CPUCLK_FREQ / 1000U) * ms;
-    DL_Common_delayCycles(cycles);
+  const uint32_t cycles = (CPUCLK_FREQ / 1000U) * ms;
+  DL_Common_delayCycles(cycles);
 
-    device_buzzer.off();
-  }
+  device_buzzer.off();
+}
 } // namespace
 
 void boot_tune_play(void)

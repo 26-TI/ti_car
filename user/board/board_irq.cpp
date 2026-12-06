@@ -11,7 +11,7 @@
  *     board_irq_enable() 用 NVIC_GetVector 与 Default_Handler 比较做运行期自检。
  *
  * @note UART0 → bsp_uart0、UART1 → bsp_uart1、UART3 → bsp_uart3、
- *       UART4 → bsp_uart4、UART7 → bsp_uart7，CANFD0 → bsp_can。
+ *       UART4 → bsp_uart4、UART7 → bsp_uart7，CANFD0 → bsp_cIan。
  *       改绑外设时，这里“对象 ↔ 向量”的对应关系要跟着改。
  */
 
@@ -21,7 +21,6 @@
 #include "task.h"
 
 #include "board_cfg.hpp"
-#include "input.hpp"
 
 #include "service/system/fault_record.hpp"
 
@@ -117,13 +116,11 @@ extern "C" void CANFD0_IRQHandler(void)
 
 extern "C" void GROUP1_IRQHandler(void)
 {
-  /* 每个 EXTI 对象只清自己的引脚；编码器状态机由 input_encoder_on_edge() 更新。
-   * 编码器在 (A,B) 状态未变时增量为 0，可无条件调用。 */
-  exti_encoder_a.on_exti_isr();
-  exti_encoder_b.on_exti_isr();
+  /* SS / KEY 是两路独立按键，各清各的引脚；滚轮设备自己清 SA/SB 挂起位并解码。
+   * (A,B) 状态未变时增量为 0，可无条件调用。 */
   exti_encoder_sw.on_exti_isr();
   exti_key.on_exti_isr();
-  input_encoder_on_edge();
+  device_wheel.on_edge();
 
   /* SysConfig 使能了但本板未接的引脚：清掉挂起位，避免反复进中断 */
   clear_unclaimed_gpio_irq();
